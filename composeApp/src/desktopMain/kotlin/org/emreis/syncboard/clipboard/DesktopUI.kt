@@ -47,46 +47,44 @@ fun DesktopUI(
     onCopyText: (String) -> Unit,
     onRequestFile: (FileInfo) -> Unit
 ) {
-    MaterialTheme {
-        Row(Modifier.fillMaxSize()) {
-            Surface(modifier = Modifier.width(200.dp).fillMaxHeight(), elevation = 4.dp) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Peer Status", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(16.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // Iterate through the master list of all peers
-                        items(allPeers) { peer ->
-                            // Check if the current peer's ID is in the set of online IDs
-                            val isOnline = onlinePeerIds.contains(peer.id)
-                            PeerStatusItem(peer, isOnline)
-                        }
+    Row(Modifier.fillMaxSize()) {
+        Surface(modifier = Modifier.width(200.dp).fillMaxHeight(), elevation = 4.dp) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Peer Status", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(16.dp))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Iterate through the master list of all peers
+                    items(allPeers) { peer ->
+                        // Check if the current peer's ID is in the set of online IDs
+                        val isOnline = onlinePeerIds.contains(peer.id)
+                        PeerStatusItem(peer, isOnline)
                     }
                 }
             }
+        }
 
 
-            // Main content area for the history
-            Column(modifier = Modifier.padding(16.dp).weight(1f)) {
-                Text("Shared History", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(16.dp))
+        // Main content area for the history
+        Column(modifier = Modifier.padding(16.dp).weight(1f)) {
+            Text("Shared History", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(16.dp))
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    reverseLayout = true // Shows newest items at the top
-                ) {
-                    items(history) { item ->
-                        when (item) {
-                            is ClipboardItem.Text -> {
-                                val sourceName = allPeers.find { it.id == item.sourcePeerId }?.name ?: item.sourcePeerId
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                reverseLayout = true // Shows newest items at the top
+            ) {
+                items(history) { item ->
+                    when (item) {
+                        is ClipboardItem.Text -> {
+                            val sourceName = allPeers.find { it.id == item.sourcePeerId }?.name ?: item.sourcePeerId
 
-                                TextHistoryItem(item.content, sourceName, onCopyText)
-                            }
-                            is ClipboardItem.File -> {
-                                val isAvailable = onlinePeerIds.contains(item.sourcePeerId)
-                                val sourceName = allPeers.find { it.id == item.sourcePeerId }?.name ?: item.sourcePeerId
-                                FileHistoryItem(item.fileInfo, sourceName, isAvailable, onRequestFile)
-                            }
+                            TextHistoryItem(item.content, sourceName, onCopyText)
+                        }
+                        is ClipboardItem.File -> {
+                            val isAvailable = onlinePeerIds.contains(item.sourcePeerId)
+                            val sourceName = allPeers.find { it.id == item.sourcePeerId }?.name ?: item.sourcePeerId
+                            FileHistoryItem(item.fileInfo, sourceName, isAvailable, onRequestFile)
                         }
                     }
                 }

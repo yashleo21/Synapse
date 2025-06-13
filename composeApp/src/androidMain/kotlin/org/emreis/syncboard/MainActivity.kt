@@ -34,6 +34,7 @@ import org.emreis.syncboard.clipboard.AndroidUI
 import org.emreis.syncboard.clipboard.service.ClipboardService
 import org.emreis.syncboard.manager.P2PManager
 import org.emreis.syncboard.models.FileInfo
+import org.emreis.syncboard.ui.theme.ProjectFusionTheme
 
 class MainActivity : ComponentActivity() {
     private var p2pManager by mutableStateOf<P2PManager?>(null)
@@ -85,34 +86,34 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val manager = p2pManager
-            if (manager != null) {
-                val allPeers by manager.allPeers.map { it.values.toList() }.collectAsState(initial = emptyList())
-                val onlinePeerIds by manager.activeSessions.map { it.keys }.collectAsState(initial = emptySet())
-                val history by manager.clipboardHistory.collectAsState()
+            ProjectFusionTheme {
+                val manager = p2pManager
+                if (manager != null) {
+                    val allPeers by manager.allPeers.map { it.values.toList() }.collectAsState(initial = emptyList())
+                    val onlinePeerIds by manager.activeSessions.map { it.keys }.collectAsState(initial = emptySet())
+                    val history by manager.clipboardHistory.collectAsState()
 
-                AndroidUI(
-                    allPeers = allPeers,
-                    onlinePeerIds = onlinePeerIds,
-                    history = history,
-                    onCopyText = { text ->
-                        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Copied Text", text)
-                        clipboard.setPrimaryClip(clip)
-                    },
-                    onRequestFile = { fileInfo ->
-                        manager.requestFile(fileInfo)
-                    },
-                    onShareText = { text ->
-                        manager.broadcastClipboardUpdate(text)
-                    },
-                    onShareFile = {
-                        // Launch the file picker
-                        filePickerLauncher.launch("*/*")
-                    }
-                )
-            } else {
-                MaterialTheme {
+                    AndroidUI(
+                        allPeers = allPeers,
+                        onlinePeerIds = onlinePeerIds,
+                        history = history,
+                        onCopyText = { text ->
+                            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            val clip = ClipData.newPlainText("Copied Text", text)
+                            clipboard.setPrimaryClip(clip)
+                        },
+                        onRequestFile = { fileInfo ->
+                            manager.requestFile(fileInfo)
+                        },
+                        onShareText = { text ->
+                            manager.broadcastClipboardUpdate(text)
+                        },
+                        onShareFile = {
+                            // Launch the file picker
+                            filePickerLauncher.launch("*/*")
+                        }
+                    )
+                } else {
                     Scaffold(
                         topBar = {
                             TopAppBar(

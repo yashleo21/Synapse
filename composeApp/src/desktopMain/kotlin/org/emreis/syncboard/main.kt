@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import kotlinx.coroutines.flow.map
@@ -20,6 +21,7 @@ import org.emreis.syncboard.clipboard.ClipboardManager
 import org.emreis.syncboard.clipboard.DesktopUI
 import org.emreis.syncboard.manager.P2PManager
 import org.emreis.syncboard.models.FileInfo
+import org.emreis.syncboard.ui.theme.ProjectFusionTheme
 import java.awt.datatransfer.DataFlavor
 import java.awt.dnd.DnDConstants
 import java.awt.dnd.DropTarget
@@ -53,6 +55,8 @@ fun main(args: Array<String>) = application {
     p2pManager.start()
     clipboardManager.startListening()
 
+    val icon = painterResource("icon.png")
+
     println("Desktop app is running. P2P Manager is active on port $port.")
     println("Press Ctrl+C to exit.")
 
@@ -60,7 +64,9 @@ fun main(args: Array<String>) = application {
         p2pManager.stop()
         clipboardManager.stopListening()
         exitApplication()
-    }, title = "Project Fusion - Port $port") {
+    }, title = "Synapse - Port $port",
+        icon = icon,
+    ) {
         var isDragging by remember { mutableStateOf(false) }
 
         println("DEBUG: About to create DropTargetListener.")
@@ -114,30 +120,32 @@ fun main(args: Array<String>) = application {
         val onlinePeerIds by p2pManager.activeSessions.map { it.keys }.collectAsState(initial = emptySet())
         val history by p2pManager.clipboardHistory.collectAsState()
 
-        Box(Modifier.fillMaxSize()) {
-            SwingPanel(
-                modifier = Modifier.fillMaxSize(),
-                factory = {
-                    JPanel().apply {
-                        dropTarget = DropTarget(this, dropTargetListener)
-                        background = java.awt.Color(0, 0, 0, 0)
-                        isOpaque = false
+        ProjectFusionTheme {
+            Box(Modifier.fillMaxSize()) {
+                SwingPanel(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = {
+                        JPanel().apply {
+                            dropTarget = DropTarget(this, dropTargetListener)
+                            background = java.awt.Color(0, 0, 0, 0)
+                            isOpaque = false
+                        }
                     }
-                }
-            )
+                )
 
-            DesktopUI(
-                allPeers = allPeers.values.toList(),
-                onlinePeerIds = onlinePeerIds, // Pass the Set of online IDs
-                history = history,
-                onCopyText = { text -> clipboardManager.setText(text) },
-                onRequestFile = { fileInfo -> p2pManager.requestFile(fileInfo) }
-            )
+                DesktopUI(
+                    allPeers = allPeers.values.toList(),
+                    onlinePeerIds = onlinePeerIds, // Pass the Set of online IDs
+                    history = history,
+                    onCopyText = { text -> clipboardManager.setText(text) },
+                    onRequestFile = { fileInfo -> p2pManager.requestFile(fileInfo) }
+                )
 
-            if (isDragging) {
-                Surface(color = Color.Black.copy(alpha = 0.3f)) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Drop files to share", color = Color.White)
+                if (isDragging) {
+                    Surface(color = Color.Black.copy(alpha = 0.3f)) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text("Drop files to share", color = Color.White)
+                        }
                     }
                 }
             }
