@@ -36,5 +36,5 @@ sealed class NetworkMessage {
     data class RequestFileTransfer(val fileId: String): NetworkMessage()
 
     @Serializable
-    data class FileTransferResponse(val fileId: String, val port: Int): NetworkMessage()
+    data class FileTransferResponse(val fileId: String, val port: Int, val peerId: String): NetworkMessage()
 }

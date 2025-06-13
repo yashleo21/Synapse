@@ -15,23 +15,33 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Topic
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,8 +60,12 @@ fun AndroidUI(
     onlinePeerIds: Set<String>,
     history: List<ClipboardItem>,
     onCopyText: (String) -> Unit,
-    onRequestFile: (FileInfo) -> Unit
+    onRequestFile: (FileInfo) -> Unit,
+    onShareText: (String) -> Unit, // New callback for sharing text
+    onShareFile: () -> Unit // New callback to launch the file picker
 ) {
+    var showTextDialog by remember { mutableStateOf(false) }
+
     MaterialTheme {
         Scaffold(
             topBar = {
@@ -62,8 +76,26 @@ fun AndroidUI(
                         titleContentColor = MaterialTheme.colorScheme.primary,
                     )
                 )
+            },
+            floatingActionButton = {
+                FloatingActionButton(onClick = { showTextDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "Share new item")
+                }
             }
         ) { paddingValues ->
+            if (showTextDialog) {
+                ShareTextDialog(
+                    onDismiss = { showTextDialog = false },
+                    onConfirm = { text ->
+                        onShareText(text)
+                        showTextDialog = false
+                    },
+                    onShareFileClicked = {
+                        onShareFile()
+                        showTextDialog = false
+                    }
+                )
+            }
             Column(Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 8.dp)) {
                 // Peer Status Section
                 Text("Peer Status", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(8.dp))
@@ -159,4 +191,46 @@ fun FileHistoryItem(fileInfo: FileInfo, sourcePeerName: String, isAvailable: Boo
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShareTextDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+    onShareFileClicked: () -> Unit
+) {
+    var text by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Share New Item") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text("Enter text to share") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = onShareFileClicked, modifier = Modifier.fillMaxWidth()) {
+                    Text("Or Share a File...")
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { if (text.isNotBlank()) onConfirm(text) },
+                enabled = text.isNotBlank()
+            ) {
+                Text("Share Text")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

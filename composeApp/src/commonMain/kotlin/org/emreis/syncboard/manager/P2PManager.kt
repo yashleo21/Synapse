@@ -59,6 +59,7 @@ class P2PManager(port: Int) {
     private var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
     private val client = HttpClient { install(io.ktor.client.plugins.websocket.WebSockets) }
     private val discoveryService = getDiscoveryService()
+    private var hasSyncedHistory = false
 
 
     fun start() {
@@ -141,7 +142,9 @@ class P2PManager(port: Int) {
                 when (message) {
                     is NetworkMessage.AnnouncePresence -> {
                         peerId = message.peer.id
-                        _activeSessions.update { it + (peerId to session) }
+                        val announcedPeer = message.peer
+                        _allPeers.update { it + (announcedPeer.id to announcedPeer) }
+                        _activeSessions.update { it + (announcedPeer.id to session) }
                         println("Peer ${message.peer.name} announced itself.")
                     }
                     is NetworkMessage.ClipboardTextUpdate -> {
@@ -157,11 +160,12 @@ class P2PManager(port: Int) {
                     }
                     is NetworkMessage.RequestFileTransfer -> {
                         val downloadPort = FileSharer.serveFile(message.fileId)
-                        val response = NetworkMessage.FileTransferResponse(message.fileId, downloadPort)
+                        val response = NetworkMessage.FileTransferResponse(message.fileId, downloadPort, myPeer.id)
                         session.send(Frame.Text(Json.encodeToString<NetworkMessage>(response)))
                     }
                     is NetworkMessage.FileTransferResponse -> {
-                        val peer = _allPeers.value[peerId]
+                        val peer = _allPeers.value[message.peerId]
+                        println("Peer? $peer ")
                         if (peer != null) {
                             val fileInfo = pendingDownloads[message.fileId]
                             val fileName = fileInfo?.name ?: "download_${message.fileId}.unknown"

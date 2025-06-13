@@ -46,7 +46,7 @@ class ClipboardService: Service() {
         }
         p2pManager.start()
 
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     private fun createNotificationChannel() {
@@ -64,5 +64,12 @@ class ClipboardService: Service() {
     override fun onDestroy() {
         p2pManager.stop()
         super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        println("Task removed, stopping service and P2P manager.")
+        p2pManager.stop()
+        stopSelf()
+        super.onTaskRemoved(rootIntent)
     }
 }
