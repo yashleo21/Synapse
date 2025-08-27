@@ -21,6 +21,7 @@ serializationPlugin = "2.1.0"
 sl4j = "2.0.17"
 jmDns = "3.6.1"
 material = "1.12.0"
+ads = "24.4.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -49,6 +50,8 @@ sl4j-desktop = { module = "org.slf4j:slf4j-simple", version.ref = "sl4j" }
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 jmdns = { module = "org.jmdns:jmdns", version.ref = "jmDns" }
 androidx-compose-material = { module = "androidx.compose.material3:material3", version = "1.2.1"}
+#Android
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "ads" }
 
 [bundles]
 ktor = [

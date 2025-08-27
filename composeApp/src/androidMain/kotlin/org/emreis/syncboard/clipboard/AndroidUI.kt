@@ -53,6 +53,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,11 +70,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.compose_util.BannerAd
+import org.emreis.syncboard.application.MyClipboardApp
 import org.emreis.syncboard.models.ClipboardItem
 import org.emreis.syncboard.models.FileInfo
 import org.emreis.syncboard.models.Peer
@@ -92,6 +100,17 @@ fun AndroidUI(
     var showTextDialog by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val adView = remember { AdView(context) }
+    val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(LocalContext.current, 360)
+    adView.adUnitId = "ca-app-pub-3940256099942544/9214589741"
+    adView.setAdSize(adSize)
+
+    LaunchedEffect(Unit) {
+        val adRequest = AdRequest.Builder().build()
+        adView.loadAd(adRequest)
+    }
 
     ProjectFusionTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -159,7 +178,7 @@ fun AndroidUI(
                         modifier = Modifier.fillMaxWidth().height(60.dp).background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Future Ad Space", style = MaterialTheme.typography.labelSmall)
+                        BannerAd(adView, Modifier)
                     }
                 }
 
@@ -193,6 +212,12 @@ fun AndroidUI(
                     )
                 }
             }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            adView.destroy()
         }
     }
 }

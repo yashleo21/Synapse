@@ -40,6 +40,8 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(compose.materialIconsExtended)
             implementation(libs.androidx.compose.material)
+            implementation(libs.play.services.ads)
+            implementation(project(":compose-util"))
         }
         commonMain.dependencies {
             implementation(compose.runtime)
